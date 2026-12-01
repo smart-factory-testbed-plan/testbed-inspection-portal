@@ -479,7 +479,7 @@ function showPortal(user) {
 }
 
 function logoutPortal() {
-  sessionStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(SESSION_KEY);
   document.getElementById('portalView').classList.remove('active');
   document.getElementById('loginView').classList.remove('hidden');
   document.getElementById('logoutBtn').style.display = 'none';
@@ -562,7 +562,7 @@ async function handleAuth(e) {
       switchMode('login');
       okEl.textContent = data.message || 'ลงทะเบียนสำเร็จ';
     } else {
-      sessionStorage.setItem(SESSION_KEY, data.user);
+      localStorage.setItem(SESSION_KEY, data.user);
       showPortal(data.user);
     }
   } catch (err) {
@@ -577,7 +577,7 @@ function openTool(baseUrl) {
   window.open(baseUrl, '_blank', 'noopener,noreferrer');
 }
 
-const savedUser = sessionStorage.getItem(SESSION_KEY);
+const savedUser = localStorage.getItem(SESSION_KEY);
 if (savedUser) {
   showPortal(savedUser);
 }
