@@ -272,7 +272,7 @@
     <div class="login-wrap login-view" id="loginView">
       <div class="tab-switch">
         <button class="tab-btn active" type="button" id="tabLogin" onclick="switchMode('login')">เข้าสู่ระบบ</button>
-        <button class="tab-btn" type="button" id="tabRegister" onclick="switchMode('register')">สมัครสมาชิก</button>
+        <button class="tab-btn" type="button" id="tabRegister" onclick="switchMode('register')">ลงทะเบียนใช้งาน</button>
       </div>
 
       <h2 id="authTitle">เข้าสู่ระบบ</h2>
@@ -331,4 +331,116 @@
 
       <div class="pm-bar">
         <div>
-          <h3>
+          <h3>แผนการตรวจสอบและบำรุงรักษาระบบ Testbed (90 วัน)</h3>
+          <p>ติดตามความคืบหน้าตามขอบเขต TOR เปรียบเทียบ PLN / ACT และดูบันทึก PM Log</p>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/testbed-pm-plan/')">เปิด PM Plan Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbxYnOVOdqkCtvME5hK7CkbDAu1tlcC50OGaX4qMACpDxFd-ZL4okbfd6LSz2lqRFz5S/exec';
+const SESSION_KEY = 'smc_testbed_portal_user';
+let mode = 'login';
+
+function switchMode(nextMode) {
+  mode = nextMode;
+  document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+  document.getElementById('inviteField').style.display = mode === 'register' ? 'block' : 'none';
+  document.getElementById('inviteCode').required = mode === 'register';
+  document.getElementById('errMsg').textContent = '';
+  document.getElementById('okMsg').textContent = '';
+
+  if (mode === 'login') {
+    document.getElementById('authTitle').textContent = 'เข้าสู่ระบบ';
+    document.getElementById('authDesc').textContent = 'กรอก Username และ Password เพื่อเข้าสู่หน้าเลือกแบบตรวจสอบ';
+    document.getElementById('submitBtn').textContent = 'เข้าใช้งาน';
+  } else {
+    document.getElementById('authTitle').textContent = 'สมัครสมาชิกใหม่';
+    document.getElementById('authDesc').textContent = 'สร้างบัญชีผู้ใช้และกรอกรหัสยืนยันทีมเพื่อเข้าใช้งาน';
+    document.getElementById('submitBtn').textContent = 'สมัครสมาชิก';
+  }
+}
+
+function showPortal(user) {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('portalView').classList.add('active');
+  document.getElementById('logoutBtn').style.display = 'inline-block';
+  const badge = document.getElementById('userBadge');
+  badge.textContent = 'User: ' + user;
+  badge.style.display = 'inline-block';
+}
+
+function logoutPortal() {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('portalView').classList.remove('active');
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('userBadge').style.display = 'none';
+  document.getElementById('password').value = '';
+  document.getElementById('errMsg').textContent = '';
+  document.getElementById('okMsg').textContent = '';
+}
+
+async function handleAuth(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('errMsg');
+  const okEl = document.getElementById('okMsg');
+  const btn = document.getElementById('submitBtn');
+  errEl.textContent = '';
+  okEl.textContent = '';
+
+  const payload = {
+    action: mode,
+    username: document.getElementById('username').value.trim(),
+    password: document.getElementById('password').value,
+    inviteCode: document.getElementById('inviteCode').value.trim()
+  };
+
+  btn.disabled = true;
+  const origLabel = btn.textContent;
+  btn.textContent = 'กำลังดำเนินการ...';
+
+  try {
+    const res = await fetch(AUTH_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (!data.ok) {
+      errEl.textContent = data.message || 'ดำเนินการไม่สำเร็จค่ะ';
+      return;
+    }
+
+    if (mode === 'register') {
+      okEl.textContent = data.message || 'สมัครสมาชิกสำเร็จแล้วค่ะ สามารถเข้าสู่ระบบได้เลย';
+      document.getElementById('password').value = '';
+      document.getElementById('inviteCode').value = '';
+      switchMode('login');
+    } else {
+      sessionStorage.setItem(SESSION_KEY, data.user);
+      showPortal(data.user);
+    }
+  } catch (err) {
+    errEl.textContent = 'เชื่อมต่อระบบยืนยันตัวตนไม่ได้ค่ะ ตรวจสอบการ Deploy Web app (Anyone) อีกครั้งนะคะ';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origLabel;
+  }
+}
+
+function openTool(baseUrl) {
+  window.open(baseUrl, '_blank', 'noopener,noreferrer');
+}
+
+const savedUser = sessionStorage.getItem(SESSION_KEY);
+if (savedUser) {
+  showPortal(savedUser);
+}
+</script>
+</body>
+</html>
