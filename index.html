@@ -497,21 +497,19 @@ async function handleAuth(e) {
     return;
   }
 
-  const payload = {
-    action: mode,
-    username: username,
-    password: password
-  };
-
   btn.disabled = true;
   const origLabel = btn.textContent;
   btn.textContent = 'กำลังดำเนินการ...';
 
   try {
-    const res = await fetch(AUTH_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
+    const params = new URLSearchParams({
+      action: mode,
+      username: username,
+      password: password
+    });
+    const res = await fetch(AUTH_API_URL + '?' + params.toString(), {
+      method: 'GET',
+      redirect: 'follow'
     });
     const data = await res.json();
 
