@@ -120,7 +120,6 @@
 
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Auth Card */
     .login-wrap {
       max-width: 440px;
       margin: 36px auto;
@@ -230,7 +229,6 @@
     .err-msg { color: #ff6b7a; font-size: 0.8rem; margin-bottom: 12px; min-height: 18px; }
     .ok-msg { color: #ffffff; font-size: 0.8rem; margin-bottom: 12px; min-height: 18px; }
 
-    /* Portal Menu */
     .portal-view { display: none; }
     .portal-view.active { display: block; }
     .login-view.hidden { display: none; }
@@ -295,7 +293,6 @@
       <button class="btn" type="button" id="logoutBtn" style="display:none;" onclick="logoutPortal()">ออกจากระบบ</button>
     </div>
 
-    <!-- Auth View -->
     <div class="login-wrap login-view" id="loginView">
       <div class="tab-switch">
         <button class="tab-btn active" type="button" id="tabLogin" onclick="switchMode('login')">เข้าสู่ระบบ</button>
@@ -303,7 +300,7 @@
       </div>
 
       <h2 id="authTitle">เข้าสู่ระบบ</h2>
-      <p id="authDesc">กรอก Username และ Password </p>
+      <p id="authDesc">กรอก Username และ Password</p>
 
       <form onsubmit="handleAuth(event)">
         <div class="field">
@@ -346,7 +343,6 @@
       </form>
     </div>
 
-    <!-- Portal Menu View -->
     <div class="portal-view" id="portalView">
       <div class="section-title">เลือกแบบฟอร์มตรวจสอบที่ต้องการบันทึกวันนี้</div>
       <div class="grid-3">
@@ -451,11 +447,11 @@ function switchMode(nextMode) {
 
   if (mode === 'login') {
     document.getElementById('authTitle').textContent = 'เข้าสู่ระบบ';
-    
+    document.getElementById('authDesc').textContent = 'กรอก Username และ Password';
     document.getElementById('submitBtn').textContent = 'เข้าใช้งาน';
   } else {
     document.getElementById('authTitle').textContent = 'สมัครสมาชิกใหม่';
-   
+    document.getElementById('authDesc').textContent = 'ตั้ง Username และกรอก Password 2 ครั้งเพื่อยืนยันการสมัคร';
     document.getElementById('submitBtn').textContent = 'สมัครสมาชิก';
   }
 }
