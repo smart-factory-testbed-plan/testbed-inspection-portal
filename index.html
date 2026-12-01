@@ -320,7 +320,7 @@
       </div>
 
       <h2 id="authTitle">เข้าสู่ระบบ</h2>
-      <p id="authDesc">กรอก Username และ Password เพื่อเข้าสู่หน้าเลือกแบบตรวจสอบ</p>
+      <p id="authDesc">กรอก Username และ Password </p>
 
       <form onsubmit="handleAuth(event)">
         <div class="field">
@@ -371,7 +371,7 @@
           <div>
             <span class="badge-num">เช็กลิสต์ 32 รายการ</span>
             <h3>Station iSmart OEE</h3>
-            <p>ตรวจสอบสภาพเครื่องจักร เซนเซอร์ ระบบควบคุม ระบบไฟฟ้า เครือข่าย Dashboard และการคำนวณค่า OEE</p>
+           
           </div>
           <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-checksheet/')">เปิดฟอร์ม Station iSmart OEE</button>
         </div>
@@ -380,7 +380,7 @@
           <div>
             <span class="badge-num">เช็กลิสต์ 30 รายการ</span>
             <h3>Station iSmart Motor</h3>
-            <p>ตรวจสอบสภาพสถานี เซนเซอร์วัดการสั่นสะเทือน การเชื่อมต่อ การประมวลผลสุขภาพมอเตอร์ และ Dashboard</p>
+           
           </div>
           <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-motor-checksheet/')">เปิดฟอร์ม Station iSmart Motor</button>
         </div>
@@ -389,7 +389,7 @@
           <div>
             <span class="badge-num">QC กล่อง OEE</span>
             <h3>iSmart OEE Box</h3>
-            <p>ตรวจสอบและทดสอบกล่อง iSmart OEE ร่วมกับชุดทดสอบ QC Testing Station (ภาคจ่ายไฟ การเชื่อมต่อ และ Burn-in)</p>
+           
           </div>
           <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-box-checksheet/')">เปิดฟอร์ม iSmart OEE Box</button>
         </div>
@@ -479,7 +479,7 @@ function switchMode(nextMode) {
 
   if (mode === 'login') {
     document.getElementById('authTitle').textContent = 'เข้าสู่ระบบ';
-    document.getElementById('authDesc').textContent = 'กรอก Username และ Password เพื่อเข้าสู่หน้าเลือกแบบตรวจสอบ';
+    document.getElementById('authDesc').textContent = 'กรอก Username และ Password ';
     document.getElementById('submitBtn').textContent = 'เข้าใช้งาน';
   } else {
     document.getElementById('authTitle').textContent = 'สมัครสมาชิกใหม่';
@@ -524,7 +524,7 @@ async function handleAuth(e) {
   const confirmPassword = document.getElementById('confirmPassword').value;
 
   if (mode === 'register' && password !== confirmPassword) {
-    errEl.textContent = 'รหัสผ่านทั้ง 2 ช่องไม่ตรงกันค่ะ กรุณากดดูรหัสผ่านแล้วตรวจสอบใหม่อีกครั้ง';
+    errEl.textContent = 'รหัสผ่านทั้ง 2 ช่องไม่ตรงกัน กรุณาตรวจสอบใหม่อีกครั้ง';
     checkPasswordMatch();
     return;
   }
@@ -548,7 +548,7 @@ async function handleAuth(e) {
     const data = await res.json();
 
     if (!data.ok) {
-      errEl.textContent = data.message || 'ดำเนินการไม่สำเร็จค่ะ';
+      errEl.textContent = data.message || 'ดำเนินการไม่สำเร็จ';
       return;
     }
 
@@ -556,13 +556,13 @@ async function handleAuth(e) {
       document.getElementById('password').value = '';
       document.getElementById('confirmPassword').value = '';
       switchMode('login');
-      okEl.textContent = data.message || 'สมัครสมาชิกสำเร็จแล้วค่ะ สามารถเข้าสู่ระบบได้เลย';
+      okEl.textContent = data.message || 'ลงทะเบียนสำเร็จ';
     } else {
       sessionStorage.setItem(SESSION_KEY, data.user);
       showPortal(data.user);
     }
   } catch (err) {
-    errEl.textContent = 'เชื่อมต่อระบบยืนยันตัวตนไม่ได้ค่ะ ตรวจสอบการ Deploy Web app (Anyone) อีกครั้งนะคะ';
+    errEl.textContent = 'เชื่อมต่อระบบยืนยันตัวตนผิดพลาด';
   } finally {
     btn.disabled = false;
     btn.textContent = origLabel;
