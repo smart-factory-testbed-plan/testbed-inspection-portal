@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Testbed Inspection & PM Portal — SMC</title>
+  <title>Testbed Maintenance Portal — SMC</title>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -89,7 +89,6 @@
     }
 
     h1 { font-size: 1.28rem; font-weight: 700; color: #ffffff; }
-    .sub { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
 
     .btn {
       background: #18181c;
@@ -119,7 +118,9 @@
       background: linear-gradient(135deg, #cf2334 0%, var(--crimson) 100%);
     }
 
-    /* Login Card */
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Auth Card */
     .login-wrap {
       max-width: 440px;
       margin: 36px auto;
@@ -129,6 +130,31 @@
       border-radius: 4px;
       padding: 24px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .tab-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: #141418;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--crimson);
+      border-color: #d93848;
+      color: #ffffff;
     }
 
     .login-wrap h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; color: #ffffff; }
@@ -157,24 +183,15 @@
 
     input:focus { outline: none; border-color: var(--crimson-bright); }
 
-    .err-msg {
-      color: #ff6b7a;
-      font-size: 0.8rem;
-      margin-bottom: 12px;
-      min-height: 18px;
-    }
+    .err-msg { color: #ff6b7a; font-size: 0.8rem; margin-bottom: 12px; min-height: 18px; }
+    .ok-msg { color: #ffffff; font-size: 0.8rem; margin-bottom: 12px; min-height: 18px; }
 
     /* Portal Menu */
     .portal-view { display: none; }
     .portal-view.active { display: block; }
     .login-view.hidden { display: none; }
 
-    .section-title {
-      font-size: 0.96rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-      color: #ffffff;
-    }
+    .section-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 12px; color: #ffffff; }
 
     .grid-3 {
       display: grid;
@@ -199,10 +216,7 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
     }
 
-    .tool-card:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--crimson-bright);
-    }
+    .tool-card:hover { background: var(--bg-card-hover); border-color: var(--crimson-bright); }
 
     .badge-num {
       display: inline-block;
@@ -254,21 +268,32 @@
       <button class="btn" type="button" id="logoutBtn" style="display:none;" onclick="logoutPortal()">ออกจากระบบ</button>
     </div>
 
-    <!-- Login View -->
+    <!-- Auth View -->
     <div class="login-wrap login-view" id="loginView">
-      <h2>เข้าสู่ระบบ</h2>
-      <p>กรอก Username และ Password เพื่อเข้าสู่หน้าเลือกแบบตรวจสอบ</p>
-      <form onsubmit="handleLogin(event)">
+      <div class="tab-switch">
+        <button class="tab-btn active" type="button" id="tabLogin" onclick="switchMode('login')">เข้าสู่ระบบ</button>
+        <button class="tab-btn" type="button" id="tabRegister" onclick="switchMode('register')">สมัครสมาชิก</button>
+      </div>
+
+      <h2 id="authTitle">เข้าสู่ระบบ</h2>
+      <p id="authDesc">กรอก Username และ Password เพื่อเข้าสู่หน้าเลือกแบบตรวจสอบ</p>
+
+      <form onsubmit="handleAuth(event)">
         <div class="field">
           <label for="username">Username</label>
-          <input type="text" id="username" placeholder="admin" required>
+          <input type="text" id="username" placeholder="Username" required>
         </div>
         <div class="field">
           <label for="password">Password</label>
           <input type="password" id="password" placeholder="Password" required>
         </div>
+        <div class="field" id="inviteField" style="display:none;">
+          <label for="inviteCode">รหัสยืนยันทีม (Invite Code)</label>
+          <input type="text" id="inviteCode" placeholder="เช่น SMC2026">
+        </div>
         <div class="err-msg" id="errMsg"></div>
-        <button class="btn btn-primary" type="submit" style="width:100%; height:40px;">เข้าใช้งาน</button>
+        <div class="ok-msg" id="okMsg"></div>
+        <button class="btn btn-primary" type="submit" id="submitBtn" style="width:100%; height:40px;">เข้าใช้งาน</button>
       </form>
     </div>
 
@@ -306,62 +331,4 @@
 
       <div class="pm-bar">
         <div>
-          <h3>แผนการตรวจสอบและบำรุงรักษาระบบ Testbed (90 วัน)</h3>
-          <p>ติดตามความคืบหน้าตามขอบเขต TOR เปรียบเทียบ PLN / ACT และดูบันทึก PM Log</p>
-        </div>
-        <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/testbed-pm-plan/')">เปิด PM Plan Dashboard</button>
-      </div>
-    </div>
-  </div>
-
-<script>
-const PORTAL_USER = 'admin';
-const PORTAL_PASSCODE = 'SMC2026';
-const SESSION_KEY = 'smc_testbed_portal_user';
-
-function showPortal(user) {
-  document.getElementById('loginView').classList.add('hidden');
-  document.getElementById('portalView').classList.add('active');
-  document.getElementById('logoutBtn').style.display = 'inline-block';
-  const badge = document.getElementById('userBadge');
-  badge.textContent = 'User: ' + user;
-  badge.style.display = 'inline-block';
-}
-
-function logoutPortal() {
-  sessionStorage.removeItem(SESSION_KEY);
-  document.getElementById('portalView').classList.remove('active');
-  document.getElementById('loginView').classList.remove('hidden');
-  document.getElementById('logoutBtn').style.display = 'none';
-  document.getElementById('userBadge').style.display = 'none';
-  document.getElementById('password').value = '';
-  document.getElementById('errMsg').textContent = '';
-}
-
-function handleLogin(e) {
-  e.preventDefault();
-  const user = document.getElementById('username').value.trim();
-  const pass = document.getElementById('password').value;
-  const errEl = document.getElementById('errMsg');
-
-  if (user !== PORTAL_USER || pass !== PORTAL_PASSCODE) {
-    errEl.textContent = 'Username หรือ Password ไม่ถูกต้องค่ะ';
-    return;
-  }
-
-  errEl.textContent = '';
-  sessionStorage.setItem(SESSION_KEY, user);
-  showPortal(user);
-}
-
-function openTool(baseUrl) {
-  window.open(baseUrl, '_blank', 'noopener,noreferrer');
-}
-
-const savedUser = sessionStorage.getItem(SESSION_KEY);
-if (savedUser) {
-  showPortal(savedUser);
-}
-</script>
-</body>
-</html>
+          <h3>
