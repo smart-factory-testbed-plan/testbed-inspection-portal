@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testbed Inspection & PM Portal — SMC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #060608;
+      --bg-panel: #0f0f12;
+      --bg-header: linear-gradient(90deg, #24080d 0%, #121215 55%, #0a0a0c 100%);
+      --bg-card: #141418;
+      --bg-card-hover: #1b1517;
+      --border: #2a2426;
+      --border-bright: #4a2329;
+      --text: #ffffff;
+      --muted: #b8b2b4;
+      --crimson: #8f1422;
+      --crimson-bright: #b91c2c;
+      --crimson-dark: #5c0a14;
+      --crimson-glow: rgba(185, 28, 44, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: radial-gradient(circle at top left, #26090e 0%, var(--bg-base) 45%, #050507 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    .top-banner {
+      background: var(--bg-header);
+      border: 1px solid var(--border-bright);
+      border-top: 3px solid var(--crimson-bright);
+      border-radius: 4px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+    }
+
+    .brand-lockup { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+    .smc-logo-box {
+      background: #ffffff;
+      padding: 5px 10px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #ffffff;
+    }
+
+    .smc-logo-box img { height: 38px; width: auto; display: block; }
+
+    .brand-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 5px; }
+
+    .tag-org {
+      background: rgba(143, 20, 34, 0.3);
+      border: 1px solid var(--crimson-bright);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 2px;
+    }
+
+    .tag-user {
+      background: #ffffff;
+      border: 1px solid #ffffff;
+      color: #0f0f12;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 2px;
+      display: none;
+    }
+
+    h1 { font-size: 1.28rem; font-weight: 700; color: #ffffff; }
+    .sub { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+
+    .btn {
+      background: #18181c;
+      border: 1px solid var(--border-bright);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #261417; border-color: var(--crimson-bright); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson-bright) 0%, var(--crimson-dark) 100%);
+      border: 1px solid #d93848;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 0 16px var(--crimson-glow);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #cf2334 0%, var(--crimson) 100%);
+    }
+
+    /* Login Card */
+    .login-wrap {
+      max-width: 440px;
+      margin: 36px auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-top: 3px solid var(--crimson-bright);
+      border-radius: 4px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .login-wrap h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; color: #ffffff; }
+    .login-wrap p { font-size: 0.82rem; color: var(--muted); margin-bottom: 16px; }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: #e5e0e1;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: #08080a;
+      border: 1px solid var(--border-bright);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 9px 12px;
+      border-radius: 3px;
+      height: 40px;
+    }
+
+    input:focus { outline: none; border-color: var(--crimson-bright); }
+
+    .err-msg {
+      color: #ff6b7a;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+
+    /* Portal Menu */
+    .portal-view { display: none; }
+    .portal-view.active { display: block; }
+    .login-view.hidden { display: none; }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .tool-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--crimson);
+      border-radius: 4px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: 0.15s;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .tool-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--crimson-bright);
+    }
+
+    .badge-num {
+      display: inline-block;
+      background: var(--crimson);
+      border: 1px solid #d93848;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 2px;
+      margin-bottom: 8px;
+    }
+
+    .tool-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: #ffffff; }
+    .tool-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+    .pm-bar {
+      background: linear-gradient(90deg, #1b0a0d 0%, var(--bg-panel) 65%);
+      border: 1px solid var(--border-bright);
+      border-left: 3px solid var(--crimson-bright);
+      border-radius: 4px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .pm-bar h3 { font-size: 0.98rem; font-weight: 700; color: #ffffff; }
+    .pm-bar p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-banner">
+      <div class="brand-lockup">
+        <div class="smc-logo-box" id="smcLogoBox">
+          <img src="cropped-SMC-logo.png" alt="SMC a member of EECi ARIPOLIS" onerror="document.getElementById('smcLogoBox').style.display='none'">
+        </div>
+        <div>
+          <div class="brand-row">
+            <span class="tag-org">smart-factory-testbed-plan</span>
+            <span class="tag-user" id="userBadge"></span>
+          </div>
+          <h1>ศูนย์รวมแบบตรวจสอบและติดตามแผนงาน Testbed</h1>
+          <p class="sub">Station iSmart OEE • Station iSmart Motor • iSmart OEE Box • แผนงาน 90 วัน</p>
+        </div>
+      </div>
+      <button class="btn" type="button" id="logoutBtn" style="display:none;" onclick="logoutPortal()">ออกจากระบบ</button>
+    </div>
+
+    <!-- Login View -->
+    <div class="login-wrap login-view" id="loginView">
+      <h2>เข้าสู่ระบบผู้ตรวจสอบ</h2>
+      <p>ระบุชื่อผู้ตรวจสอบและรหัสผ่านทีมเพื่อเข้าสู่หน้าเลือกแบบตรวจสอบ</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="inspectorName">ชื่อผู้ตรวจสอบ</label>
+          <input type="text" id="inspectorName" placeholder="เช่น อริยาภรณ์ อุ่นอาจ" required>
+        </div>
+        <div class="field">
+          <label for="passcode">รหัสผ่านทีม</label>
+          <input type="password" id="passcode" placeholder="กรอกรหัสผ่าน" required>
+        </div>
+        <div class="err-msg" id="errMsg"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%; height:40px;">เข้าใช้งาน</button>
+      </form>
+    </div>
+
+    <!-- Portal Menu View -->
+    <div class="portal-view" id="portalView">
+      <div class="section-title">เลือกแบบฟอร์มตรวจสอบที่ต้องการบันทึกวันนี้</div>
+      <div class="grid-3">
+        <div class="tool-card">
+          <div>
+            <span class="badge-num">เช็กลิสต์ 32 รายการ</span>
+            <h3>Station iSmart OEE</h3>
+            <p>ตรวจสอบสภาพเครื่องจักร เซนเซอร์ ระบบควบคุม ระบบไฟฟ้า เครือข่าย Dashboard และการคำนวณค่า OEE</p>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-checksheet/')">เปิดฟอร์ม Station iSmart OEE</button>
+        </div>
+
+        <div class="tool-card">
+          <div>
+            <span class="badge-num">เช็กลิสต์ 30 รายการ</span>
+            <h3>Station iSmart Motor</h3>
+            <p>ตรวจสอบสภาพสถานี เซนเซอร์วัดการสั่นสะเทือน การเชื่อมต่อ การประมวลผลสุขภาพมอเตอร์ และ Dashboard</p>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-motor-checksheet/')">เปิดฟอร์ม Station iSmart Motor</button>
+        </div>
+
+        <div class="tool-card">
+          <div>
+            <span class="badge-num">QC กล่อง OEE</span>
+            <h3>iSmart OEE Box</h3>
+            <p>ตรวจสอบและทดสอบกล่อง iSmart OEE ร่วมกับชุดทดสอบ QC Testing Station (ภาคจ่ายไฟ การเชื่อมต่อ และ Burn-in)</p>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-box-checksheet/')">เปิดฟอร์ม iSmart OEE Box</button>
+        </div>
+      </div>
+
+      <div class="pm-bar">
+        <div>
+          <h3>แผนการตรวจสอบและบำรุงรักษาระบบ Testbed (90 วัน)</h3>
+          <p>ติดตามความคืบหน้าตามขอบเขต TOR เปรียบเทียบ PLN / ACT และดูบันทึก PM Log</p>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/testbed-pm-plan/')">เปิด PM Plan Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const PORTAL_PASSCODE = 'SMC2026';
+const SESSION_KEY = 'smc_testbed_portal_user';
+
+function showPortal(name) {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('portalView').classList.add('active');
+  document.getElementById('logoutBtn').style.display = 'inline-block';
+  const badge = document.getElementById('userBadge');
+  badge.textContent = 'ผู้ตรวจ: ' + name;
+  badge.style.display = 'inline-block';
+}
+
+function logoutPortal() {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('portalView').classList.remove('active');
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('userBadge').style.display = 'none';
+  document.getElementById('passcode').value = '';
+  document.getElementById('errMsg').textContent = '';
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const name = document.getElementById('inspectorName').value.trim();
+  const pass = document.getElementById('passcode').value;
+  const errEl = document.getElementById('errMsg');
+
+  if (!name) {
+    errEl.textContent = 'กรุณาระบุชื่อผู้ตรวจสอบค่ะ';
+    return;
+  }
+  if (pass !== PORTAL_PASSCODE) {
+    errEl.textContent = 'รหัสผ่านไม่ถูกต้องค่ะ';
+    return;
+  }
+
+  errEl.textContent = '';
+  sessionStorage.setItem(SESSION_KEY, name);
+  showPortal(name);
+}
+
+function openTool(baseUrl) {
+  const inspector = sessionStorage.getItem(SESSION_KEY) || '';
+  const url = inspector
+    ? `${baseUrl}?inspector=${encodeURIComponent(inspector)}`
+    : baseUrl;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+const savedUser = sessionStorage.getItem(SESSION_KEY);
+if (savedUser) {
+  showPortal(savedUser);
+}
+</script>
+</body>
+</html>
