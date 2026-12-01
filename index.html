@@ -275,23 +275,6 @@
     }
 
     .tool-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: #ffffff; }
-    .tool-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
-
-    .pm-bar {
-      background: linear-gradient(90deg, #1b0a0d 0%, var(--bg-panel) 65%);
-      border: 1px solid var(--border-bright);
-      border-left: 3px solid var(--crimson-bright);
-      border-radius: 4px;
-      padding: 16px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .pm-bar h3 { font-size: 0.98rem; font-weight: 700; color: #ffffff; }
-    .pm-bar p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -371,7 +354,6 @@
           <div>
             <span class="badge-num">เช็กลิสต์ 32 รายการ</span>
             <h3>Station iSmart OEE</h3>
-           
           </div>
           <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-checksheet/')">เปิดฟอร์ม Station iSmart OEE</button>
         </div>
@@ -380,7 +362,6 @@
           <div>
             <span class="badge-num">เช็กลิสต์ 30 รายการ</span>
             <h3>Station iSmart Motor</h3>
-           
           </div>
           <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-motor-checksheet/')">เปิดฟอร์ม Station iSmart Motor</button>
         </div>
@@ -389,18 +370,9 @@
           <div>
             <span class="badge-num">QC กล่อง OEE</span>
             <h3>iSmart OEE Box</h3>
-           
           </div>
           <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-box-checksheet/')">เปิดฟอร์ม iSmart OEE Box</button>
         </div>
-      </div>
-
-      <div class="pm-bar">
-        <div>
-          <h3>แผนการตรวจสอบและบำรุงรักษาระบบ Testbed (90 วัน)</h3>
-          <p>ติดตามความคืบหน้าตามขอบเขต TOR เปรียบเทียบ PLN / ACT และดูบันทึก PM Log</p>
-        </div>
-        <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/testbed-pm-plan/')">เปิด PM Plan Dashboard</button>
       </div>
     </div>
   </div>
@@ -479,11 +451,11 @@ function switchMode(nextMode) {
 
   if (mode === 'login') {
     document.getElementById('authTitle').textContent = 'เข้าสู่ระบบ';
-    document.getElementById('authDesc').textContent = 'กรอก Username และ Password ';
+
     document.getElementById('submitBtn').textContent = 'เข้าใช้งาน';
   } else {
     document.getElementById('authTitle').textContent = 'สมัครสมาชิกใหม่';
-    document.getElementById('authDesc').textContent = 'ตั้ง Username และกรอก Password 2 ครั้งเพื่อยืนยันการสมัคร';
+   
     document.getElementById('submitBtn').textContent = 'สมัครสมาชิก';
   }
 }
@@ -544,39 +516,3 @@ async function handleAuth(e) {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-
-    if (!data.ok) {
-      errEl.textContent = data.message || 'ดำเนินการไม่สำเร็จ';
-      return;
-    }
-
-    if (mode === 'register') {
-      document.getElementById('password').value = '';
-      document.getElementById('confirmPassword').value = '';
-      switchMode('login');
-      okEl.textContent = data.message || 'ลงทะเบียนสำเร็จ';
-    } else {
-      sessionStorage.setItem(SESSION_KEY, data.user);
-      showPortal(data.user);
-    }
-  } catch (err) {
-    errEl.textContent = 'เชื่อมต่อระบบยืนยันตัวตนผิดพลาด';
-  } finally {
-    btn.disabled = false;
-    btn.textContent = origLabel;
-  }
-}
-
-function openTool(baseUrl) {
-  window.open(baseUrl, '_blank', 'noopener,noreferrer');
-}
-
-const savedUser = sessionStorage.getItem(SESSION_KEY);
-if (savedUser) {
-  showPortal(savedUser);
-}
-</script>
-</body>
-</html>
