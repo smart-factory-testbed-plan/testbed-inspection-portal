@@ -169,6 +169,12 @@
       font-weight: 500;
     }
 
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
     input[type="text"], input[type="password"] {
       width: 100%;
       background: #08080a;
@@ -176,12 +182,50 @@
       color: #ffffff;
       font-family: inherit;
       font-size: 0.88rem;
-      padding: 9px 12px;
+      padding: 9px 40px 9px 12px;
       border-radius: 3px;
       height: 40px;
     }
 
+    #username { padding-right: 12px; }
+
     input:focus { outline: none; border-color: var(--crimson-bright); }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      transition: 0.15s;
+    }
+
+    .eye-btn:hover {
+      color: #ffffff;
+      background: rgba(185, 28, 44, 0.22);
+    }
+
+    .eye-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .match-hint {
+      font-size: 0.76rem;
+      margin-top: 6px;
+      min-height: 18px;
+      color: var(--muted);
+    }
+
+    .match-hint.ok { color: #ff9aa5; font-weight: 500; }
+    .match-hint.mismatch { color: #ff6b7a; }
 
     .err-msg { color: #ff6b7a; font-size: 0.8rem; margin-bottom: 12px; min-height: 18px; }
     .ok-msg { color: #ffffff; font-size: 0.8rem; margin-bottom: 12px; min-height: 18px; }
@@ -281,16 +325,38 @@
       <form onsubmit="handleAuth(event)">
         <div class="field">
           <label for="username">Username</label>
-          <input type="text" id="username" placeholder="Username" required>
+          <div class="input-wrap">
+            <input type="text" id="username" placeholder="Username" required>
+          </div>
         </div>
+
         <div class="field">
           <label for="password">Password</label>
-          <input type="password" id="password" placeholder="Password" required>
+          <div class="input-wrap">
+            <input type="password" id="password" placeholder="Password" oninput="checkPasswordMatch()" required>
+            <button class="eye-btn" type="button" aria-label="แสดงหรือซ่อนรหัสผ่าน" onclick="togglePassword('password', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
         </div>
-        <div class="field" id="inviteField" style="display:none;">
-          <label for="inviteCode">รหัสยืนยันทีม (Invite Code)</label>
-          <input type="text" id="inviteCode" placeholder="เช่น SMC2026">
+
+        <div class="field" id="confirmField" style="display:none;">
+          <label for="confirmPassword">ยืนยันรหัสผ่านอีกครั้ง (Confirm Password)</label>
+          <div class="input-wrap">
+            <input type="password" id="confirmPassword" placeholder="กรอก Password ซ้ำอีกครั้ง" oninput="checkPasswordMatch()">
+            <button class="eye-btn" type="button" aria-label="แสดงหรือซ่อนรหัสผ่านยืนยัน" onclick="togglePassword('confirmPassword', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="match-hint" id="matchHint"></div>
         </div>
+
         <div class="err-msg" id="errMsg"></div>
         <div class="ok-msg" id="okMsg"></div>
         <button class="btn btn-primary" type="submit" id="submitBtn" style="width:100%; height:40px;">เข้าใช้งาน</button>
@@ -344,14 +410,72 @@ const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbxYnOVOdqkCtvME5hK
 const SESSION_KEY = 'smc_testbed_portal_user';
 let mode = 'login';
 
+const EYE_OPEN_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+  </svg>`;
+
+const EYE_CLOSED_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+    <line x1="1" y1="1" x2="23" y2="23"></line>
+  </svg>`;
+
+function togglePassword(inputId, btnEl) {
+  const input = document.getElementById(inputId);
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  btnEl.innerHTML = isHidden ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+  btnEl.style.color = isHidden ? '#ffffff' : 'var(--muted)';
+}
+
+function checkPasswordMatch() {
+  if (mode !== 'register') return true;
+  const p1 = document.getElementById('password').value;
+  const p2 = document.getElementById('confirmPassword').value;
+  const hint = document.getElementById('matchHint');
+
+  if (!p2) {
+    hint.textContent = '';
+    hint.className = 'match-hint';
+    return false;
+  }
+
+  if (p1 === p2) {
+    hint.textContent = '✓ รหัสผ่านตรงกันทั้ง 2 ช่อง';
+    hint.className = 'match-hint ok';
+    return true;
+  } else {
+    hint.textContent = '✕ รหัสผ่านทั้ง 2 ช่องยังไม่ตรงกัน';
+    hint.className = 'match-hint mismatch';
+    return false;
+  }
+}
+
+function resetPasswordVisibility() {
+  ['password', 'confirmPassword'].forEach(id => {
+    const inp = document.getElementById(id);
+    if (inp) inp.type = 'password';
+  });
+  document.querySelectorAll('.eye-btn').forEach(btn => {
+    btn.innerHTML = EYE_OPEN_SVG;
+    btn.style.color = 'var(--muted)';
+  });
+}
+
 function switchMode(nextMode) {
   mode = nextMode;
   document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
   document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
-  document.getElementById('inviteField').style.display = mode === 'register' ? 'block' : 'none';
-  document.getElementById('inviteCode').required = mode === 'register';
+  document.getElementById('confirmField').style.display = mode === 'register' ? 'block' : 'none';
+  document.getElementById('confirmPassword').required = mode === 'register';
   document.getElementById('errMsg').textContent = '';
   document.getElementById('okMsg').textContent = '';
+  document.getElementById('matchHint').textContent = '';
+  document.getElementById('matchHint').className = 'match-hint';
+  resetPasswordVisibility();
 
   if (mode === 'login') {
     document.getElementById('authTitle').textContent = 'เข้าสู่ระบบ';
@@ -359,7 +483,7 @@ function switchMode(nextMode) {
     document.getElementById('submitBtn').textContent = 'เข้าใช้งาน';
   } else {
     document.getElementById('authTitle').textContent = 'สมัครสมาชิกใหม่';
-    document.getElementById('authDesc').textContent = 'สร้างบัญชีผู้ใช้และกรอกรหัสยืนยันทีมเพื่อเข้าใช้งาน';
+    document.getElementById('authDesc').textContent = 'ตั้ง Username และกรอก Password 2 ครั้งเพื่อยืนยันการสมัคร';
     document.getElementById('submitBtn').textContent = 'สมัครสมาชิก';
   }
 }
@@ -380,8 +504,11 @@ function logoutPortal() {
   document.getElementById('logoutBtn').style.display = 'none';
   document.getElementById('userBadge').style.display = 'none';
   document.getElementById('password').value = '';
+  document.getElementById('confirmPassword').value = '';
+  document.getElementById('matchHint').textContent = '';
   document.getElementById('errMsg').textContent = '';
   document.getElementById('okMsg').textContent = '';
+  resetPasswordVisibility();
 }
 
 async function handleAuth(e) {
@@ -392,11 +519,20 @@ async function handleAuth(e) {
   errEl.textContent = '';
   okEl.textContent = '';
 
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+
+  if (mode === 'register' && password !== confirmPassword) {
+    errEl.textContent = 'รหัสผ่านทั้ง 2 ช่องไม่ตรงกันค่ะ กรุณากดดูรหัสผ่านแล้วตรวจสอบใหม่อีกครั้ง';
+    checkPasswordMatch();
+    return;
+  }
+
   const payload = {
     action: mode,
-    username: document.getElementById('username').value.trim(),
-    password: document.getElementById('password').value,
-    inviteCode: document.getElementById('inviteCode').value.trim()
+    username: username,
+    password: password
   };
 
   btn.disabled = true;
@@ -417,10 +553,10 @@ async function handleAuth(e) {
     }
 
     if (mode === 'register') {
-      okEl.textContent = data.message || 'สมัครสมาชิกสำเร็จแล้วค่ะ สามารถเข้าสู่ระบบได้เลย';
       document.getElementById('password').value = '';
-      document.getElementById('inviteCode').value = '';
+      document.getElementById('confirmPassword').value = '';
       switchMode('login');
+      okEl.textContent = data.message || 'สมัครสมาชิกสำเร็จแล้วค่ะ สามารถเข้าสู่ระบบได้เลย';
     } else {
       sessionStorage.setItem(SESSION_KEY, data.user);
       showPortal(data.user);
