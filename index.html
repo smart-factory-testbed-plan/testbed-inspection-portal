@@ -256,15 +256,15 @@
     <!-- Login View -->
     <div class="login-wrap login-view" id="loginView">
       <h2>เข้าสู่ระบบผู้ตรวจสอบ</h2>
-      <p>ระบุชื่อผู้ตรวจสอบและรหัสผ่านทีมเพื่อเข้าสู่หน้าเลือกแบบตรวจสอบ</p>
+      <p>กรอก Username และ Password เพื่อเข้าสู่หน้าเลือกแบบตรวจสอบ</p>
       <form onsubmit="handleLogin(event)">
         <div class="field">
-          <label for="inspectorName">ชื่อผู้ตรวจสอบ</label>
-          <input type="text" id="inspectorName" placeholder="เช่น อริยาภรณ์ อุ่นอาจ" required>
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="admin" required>
         </div>
         <div class="field">
-          <label for="passcode">รหัสผ่านทีม</label>
-          <input type="password" id="passcode" placeholder="กรอกรหัสผ่าน" required>
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Password" required>
         </div>
         <div class="err-msg" id="errMsg"></div>
         <button class="btn btn-primary" type="submit" style="width:100%; height:40px;">เข้าใช้งาน</button>
@@ -314,15 +314,16 @@
   </div>
 
 <script>
+const PORTAL_USER = 'admin';
 const PORTAL_PASSCODE = 'SMC2026';
 const SESSION_KEY = 'smc_testbed_portal_user';
 
-function showPortal(name) {
+function showPortal(user) {
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('portalView').classList.add('active');
   document.getElementById('logoutBtn').style.display = 'inline-block';
   const badge = document.getElementById('userBadge');
-  badge.textContent = 'ผู้ตรวจ: ' + name;
+  badge.textContent = 'User: ' + user;
   badge.style.display = 'inline-block';
 }
 
@@ -332,36 +333,28 @@ function logoutPortal() {
   document.getElementById('loginView').classList.remove('hidden');
   document.getElementById('logoutBtn').style.display = 'none';
   document.getElementById('userBadge').style.display = 'none';
-  document.getElementById('passcode').value = '';
+  document.getElementById('password').value = '';
   document.getElementById('errMsg').textContent = '';
 }
 
 function handleLogin(e) {
   e.preventDefault();
-  const name = document.getElementById('inspectorName').value.trim();
-  const pass = document.getElementById('passcode').value;
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value;
   const errEl = document.getElementById('errMsg');
 
-  if (!name) {
-    errEl.textContent = 'กรุณาระบุชื่อผู้ตรวจสอบค่ะ';
-    return;
-  }
-  if (pass !== PORTAL_PASSCODE) {
-    errEl.textContent = 'รหัสผ่านไม่ถูกต้องค่ะ';
+  if (user !== PORTAL_USER || pass !== PORTAL_PASSCODE) {
+    errEl.textContent = 'Username หรือ Password ไม่ถูกต้องค่ะ';
     return;
   }
 
   errEl.textContent = '';
-  sessionStorage.setItem(SESSION_KEY, name);
-  showPortal(name);
+  sessionStorage.setItem(SESSION_KEY, user);
+  showPortal(user);
 }
 
 function openTool(baseUrl) {
-  const inspector = sessionStorage.getItem(SESSION_KEY) || '';
-  const url = inspector
-    ? `${baseUrl}?inspector=${encodeURIComponent(inspector)}`
-    : baseUrl;
-  window.open(url, '_blank', 'noopener,noreferrer');
+  window.open(baseUrl, '_blank', 'noopener,noreferrer');
 }
 
 const savedUser = sessionStorage.getItem(SESSION_KEY);
