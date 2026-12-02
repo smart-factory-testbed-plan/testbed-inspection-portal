@@ -32,7 +32,7 @@
       padding: 20px;
     }
 
-    .container { max-width: 1180px; margin: 0 auto; }
+    .container { max-width: 1080px; margin: 0 auto; }
 
     .top-banner {
       background: var(--bg-header);
@@ -102,10 +102,6 @@
       cursor: pointer;
       transition: 0.15s;
       white-space: nowrap;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .btn:hover { background: #261417; border-color: var(--crimson-bright); }
@@ -237,77 +233,6 @@
     .portal-view.active { display: block; }
     .login-view.hidden { display: none; }
 
-    /* Sidebar + Content Layout */
-    .portal-layout {
-      display: grid;
-      grid-template-columns: 230px 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-
-    .sidebar {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-top: 2px solid var(--crimson);
-      border-radius: 4px;
-      padding: 12px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-      position: sticky;
-      top: 20px;
-    }
-
-    .sidebar-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      padding: 4px 10px 8px;
-    }
-
-    .side-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .side-tab {
-      width: 100%;
-      text-align: left;
-      background: #141418;
-      border: 1px solid var(--border);
-      color: #e5e0e1;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 500;
-      padding: 10px 12px;
-      border-radius: 3px;
-      cursor: pointer;
-      transition: 0.15s;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .side-tab:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--crimson-bright);
-      color: #ffffff;
-    }
-
-    .side-tab.active {
-      background: linear-gradient(135deg, var(--crimson-bright) 0%, var(--crimson-dark) 100%);
-      border-color: #d93848;
-      color: #ffffff;
-      font-weight: 600;
-      box-shadow: 0 0 12px var(--crimson-glow);
-    }
-
-    .portal-content { min-width: 0; }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
     .section-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 12px; color: #ffffff; }
 
     .grid-3 {
@@ -317,13 +242,7 @@
       margin-bottom: 16px;
     }
 
-    @media (max-width: 960px) {
-      .portal-layout { grid-template-columns: 1fr; }
-      .sidebar { position: static; }
-      .side-nav { flex-direction: row; flex-wrap: wrap; }
-      .side-tab { width: auto; flex: 1 1 160px; }
-      .grid-3 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
 
     .tool-card {
       background: var(--bg-panel);
@@ -347,4 +266,323 @@
       border: 1px solid #d93848;
       color: #ffffff;
       font-size: 0.72rem;
-      font
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 2px;
+      margin-bottom: 8px;
+    }
+
+    .tool-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: #ffffff; }
+
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: #08080a;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-banner">
+      <div class="brand-lockup">
+        <div class="smc-logo-box" id="smcLogoBox">
+          <img src="cropped-SMC-logo.png" alt="SMC a member of EECi ARIPOLIS" onerror="document.getElementById('smcLogoBox').style.display='none'">
+        </div>
+        <div>
+          <div class="brand-row">
+            <span class="tag-org">Testbed Maintenance Portal</span>
+            <span class="tag-user" id="userBadge"></span>
+          </div>
+          <h1>รวมแบบตรวจสอบและติดตามแผนงาน Testbed</h1>
+        </div>
+      </div>
+      <button class="btn" type="button" id="logoutBtn" style="display:none;" onclick="logoutPortal()">ออกจากระบบ</button>
+    </div>
+
+    <div class="login-wrap login-view" id="loginView">
+      <div class="tab-switch">
+        <button class="tab-btn active" type="button" id="tabLogin" onclick="switchMode('login')">เข้าสู่ระบบ</button>
+        <button class="tab-btn" type="button" id="tabRegister" onclick="switchMode('register')">ลงทะเบียนใช้งาน</button>
+      </div>
+
+      <h2 id="authTitle">เข้าสู่ระบบ</h2>
+      <p id="authDesc">กรอก Username และ Password</p>
+
+      <form onsubmit="handleAuth(event)">
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            <input type="text" id="username" placeholder="กรุณาใส่ username" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" placeholder="Password" oninput="checkPasswordMatch()" required>
+            <button class="eye-btn" type="button" aria-label="แสดงหรือซ่อนรหัสผ่าน" onclick="togglePassword('password', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field" id="confirmField" style="display:none;">
+          <label for="confirmPassword">ยืนยันรหัสผ่านอีกครั้ง (Confirm Password)</label>
+          <div class="input-wrap">
+            <input type="password" id="confirmPassword" placeholder="กรอก Password ซ้ำอีกครั้ง" oninput="checkPasswordMatch()">
+            <button class="eye-btn" type="button" aria-label="แสดงหรือซ่อนรหัสผ่านยืนยัน" onclick="togglePassword('confirmPassword', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="match-hint" id="matchHint"></div>
+        </div>
+
+        <div class="err-msg" id="errMsg"></div>
+        <div class="ok-msg" id="okMsg"></div>
+        <button class="btn btn-primary" type="submit" id="submitBtn" style="width:100%; height:40px;">เข้าใช้งาน</button>
+      </form>
+    </div>
+
+    <div class="portal-view" id="portalView">
+      <div class="section-title">เลือกแบบฟอร์มตรวจสอบที่ต้องการบันทึกวันนี้</div>
+      <div class="grid-3">
+        <div class="tool-card">
+          <div>
+            <span class="badge-num">เช็กลิสต์ 32 รายการ</span>
+            <h3>Station iSmart OEE</h3>
+            <img class="card-thumb" src="iSmart%20OEE%20Cartoon.webp" alt="Station iSmart OEE">
+          </div>
+          <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-checksheet/')">เปิดฟอร์ม Station iSmart OEE</button>
+        </div>
+
+        <div class="tool-card">
+          <div>
+            <span class="badge-num">เช็กลิสต์ 30 รายการ</span>
+            <h3>Station iSmart Motor</h3>
+            <img class="card-thumb" src="iSmart%20Motor%20cartoon.webp" alt="Station iSmart Motor">
+          </div>
+          <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-motor-checksheet/')">เปิดฟอร์ม Station iSmart Motor</button>
+        </div>
+
+        <div class="tool-card">
+          <div>
+            <span class="badge-num">QC กล่อง OEE</span>
+            <h3>iSmart OEE Box</h3>
+            <img class="card-thumb" src="Box%20OEE.webp" alt="iSmart OEE Box">
+          </div>
+          <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-box-checksheet/')">เปิดฟอร์ม iSmart OEE Box</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbyehRWsZhW8jvehdnLZuFGrGKVzcZ4U0xPBDoNwkdU19wn6APzetKlwmtSp_NQdGcws/exec';
+const SESSION_KEY = 'smc_testbed_portal_user';
+let mode = 'login';
+
+const EYE_OPEN_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+  </svg>`;
+
+const EYE_CLOSED_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+    <line x1="1" y1="1" x2="23" y2="23"></line>
+  </svg>`;
+
+function togglePassword(inputId, btnEl) {
+  const input = document.getElementById(inputId);
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  btnEl.innerHTML = isHidden ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+  btnEl.style.color = isHidden ? '#ffffff' : 'var(--muted)';
+}
+
+function checkPasswordMatch() {
+  if (mode !== 'register') return true;
+  const p1 = document.getElementById('password').value;
+  const p2 = document.getElementById('confirmPassword').value;
+  const hint = document.getElementById('matchHint');
+
+  if (!p2) {
+    hint.textContent = '';
+    hint.className = 'match-hint';
+    return false;
+  }
+
+  if (p1 === p2) {
+    hint.textContent = '✓ รหัสผ่านตรงกันทั้ง 2 ช่อง';
+    hint.className = 'match-hint ok';
+    return true;
+  } else {
+    hint.textContent = '✕ รหัสผ่านทั้ง 2 ช่องยังไม่ตรงกัน';
+    hint.className = 'match-hint mismatch';
+    return false;
+  }
+}
+
+function resetPasswordVisibility() {
+  ['password', 'confirmPassword'].forEach(id => {
+    const inp = document.getElementById(id);
+    if (inp) inp.type = 'password';
+  });
+  document.querySelectorAll('.eye-btn').forEach(btn => {
+    btn.innerHTML = EYE_OPEN_SVG;
+    btn.style.color = 'var(--muted)';
+  });
+}
+
+function switchMode(nextMode, keepOkMsg = false) {
+  mode = nextMode;
+  document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+  document.getElementById('confirmField').style.display = mode === 'register' ? 'block' : 'none';
+  document.getElementById('confirmPassword').required = mode === 'register';
+  document.getElementById('errMsg').textContent = '';
+  if (!keepOkMsg) {
+    document.getElementById('okMsg').textContent = '';
+  }
+  document.getElementById('matchHint').textContent = '';
+  document.getElementById('matchHint').className = 'match-hint';
+  resetPasswordVisibility();
+
+  if (mode === 'login') {
+    document.getElementById('authTitle').textContent = 'เข้าสู่ระบบ';
+    document.getElementById('authDesc').textContent = 'กรอก Username และ Password';
+    document.getElementById('submitBtn').textContent = 'เข้าใช้งาน';
+  } else {
+    document.getElementById('authTitle').textContent = 'สมัครสมาชิกใหม่';
+    document.getElementById('authDesc').textContent = 'ตั้ง Username และกรอก Password 2 ครั้งเพื่อยืนยันการสมัคร';
+    document.getElementById('submitBtn').textContent = 'สมัครสมาชิก';
+  }
+}
+
+function showPortal(user) {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('portalView').classList.add('active');
+  document.getElementById('logoutBtn').style.display = 'inline-block';
+  const badge = document.getElementById('userBadge');
+  badge.textContent = 'User: ' + user;
+  badge.style.display = 'inline-block';
+}
+
+function logoutPortal() {
+  localStorage.removeItem(SESSION_KEY);
+  document.getElementById('portalView').classList.remove('active');
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('userBadge').style.display = 'none';
+  document.getElementById('password').value = '';
+  document.getElementById('confirmPassword').value = '';
+  document.getElementById('matchHint').textContent = '';
+  document.getElementById('errMsg').textContent = '';
+  document.getElementById('okMsg').textContent = '';
+  resetPasswordVisibility();
+}
+
+function callAuthApi(queryObj) {
+  return new Promise((resolve, reject) => {
+    const cbName = 'authCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const scriptEl = document.createElement('script');
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('timeout'));
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+    }
+
+    window[cbName] = function(data) {
+      cleanup();
+      resolve(data);
+    };
+
+    const params = new URLSearchParams({ ...queryObj, callback: cbName });
+    scriptEl.src = AUTH_API_URL + '?' + params.toString();
+    scriptEl.onerror = function() {
+      cleanup();
+      reject(new Error('script_load_error'));
+    };
+    document.body.appendChild(scriptEl);
+  });
+}
+
+async function handleAuth(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('errMsg');
+  const okEl = document.getElementById('okMsg');
+  const btn = document.getElementById('submitBtn');
+  errEl.textContent = '';
+  okEl.textContent = '';
+
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+
+  if (mode === 'register' && password !== confirmPassword) {
+    errEl.textContent = 'รหัสผ่านทั้ง 2 ช่องไม่ตรงกัน กรุณาตรวจสอบใหม่อีกครั้ง';
+    checkPasswordMatch();
+    return;
+  }
+
+  btn.disabled = true;
+  const origLabel = btn.textContent;
+  btn.textContent = 'กำลังดำเนินการ...';
+
+  try {
+    const data = await callAuthApi({
+      action: mode,
+      username: username,
+      password: password
+    });
+
+    if (!data.ok) {
+      errEl.textContent = data.message || 'ดำเนินการไม่สำเร็จ';
+      return;
+    }
+
+    if (mode === 'register') {
+      document.getElementById('password').value = '';
+      document.getElementById('confirmPassword').value = '';
+      switchMode('login', true);
+      okEl.textContent = data.message || 'ลงทะเบียนสำเร็จ';
+    } else {
+      localStorage.setItem(SESSION_KEY, data.user);
+      showPortal(data.user);
+    }
+  } catch (err) {
+    errEl.textContent = 'เชื่อมต่อระบบยืนยันตัวตนผิดพลาด';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origLabel;
+  }
+}
+
+function openTool(baseUrl) {
+  window.open(baseUrl, '_blank', 'noopener,noreferrer');
+}
+
+const savedUser = localStorage.getItem(SESSION_KEY);
+if (savedUser) {
+  showPortal(savedUser);
+}
+</script>
+</body>
+</html>
