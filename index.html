@@ -227,7 +227,7 @@
     .match-hint.mismatch { color: #ff6b7a; }
 
     .err-msg { color: #ff6b7a; font-size: 0.8rem; margin-bottom: 12px; min-height: 18px; }
-    .ok-msg { color: #ffffff; font-size: 0.8rem; margin-bottom: 12px; min-height: 18px; }
+    .ok-msg { color: #86efac; font-size: 0.8rem; margin-bottom: 12px; min-height: 18px; }
 
     .portal-view { display: none; }
     .portal-view.active { display: block; }
@@ -446,14 +446,16 @@ function resetPasswordVisibility() {
   });
 }
 
-function switchMode(nextMode) {
+function switchMode(nextMode, keepOkMsg = false) {
   mode = nextMode;
   document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
   document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
   document.getElementById('confirmField').style.display = mode === 'register' ? 'block' : 'none';
   document.getElementById('confirmPassword').required = mode === 'register';
   document.getElementById('errMsg').textContent = '';
-  document.getElementById('okMsg').textContent = '';
+  if (!keepOkMsg) {
+    document.getElementById('okMsg').textContent = '';
+  }
   document.getElementById('matchHint').textContent = '';
   document.getElementById('matchHint').className = 'match-hint';
   resetPasswordVisibility();
@@ -559,7 +561,7 @@ async function handleAuth(e) {
     if (mode === 'register') {
       document.getElementById('password').value = '';
       document.getElementById('confirmPassword').value = '';
-      switchMode('login');
+      switchMode('login', true);
       okEl.textContent = data.message || 'ลงทะเบียนสำเร็จ';
     } else {
       localStorage.setItem(SESSION_KEY, data.user);
