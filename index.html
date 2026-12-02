@@ -32,7 +32,7 @@
       padding: 20px;
     }
 
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1180px; margin: 0 auto; }
 
     .top-banner {
       background: var(--bg-header);
@@ -102,6 +102,10 @@
       cursor: pointer;
       transition: 0.15s;
       white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn:hover { background: #261417; border-color: var(--crimson-bright); }
@@ -233,6 +237,77 @@
     .portal-view.active { display: block; }
     .login-view.hidden { display: none; }
 
+    /* Sidebar + Content Layout */
+    .portal-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--crimson);
+      border-radius: 4px;
+      padding: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      position: sticky;
+      top: 20px;
+    }
+
+    .sidebar-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px 8px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-tab {
+      width: 100%;
+      text-align: left;
+      background: #141418;
+      border: 1px solid var(--border);
+      color: #e5e0e1;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 10px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .side-tab:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--crimson-bright);
+      color: #ffffff;
+    }
+
+    .side-tab.active {
+      background: linear-gradient(135deg, var(--crimson-bright) 0%, var(--crimson-dark) 100%);
+      border-color: #d93848;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 0 12px var(--crimson-glow);
+    }
+
+    .portal-content { min-width: 0; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
     .section-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 12px; color: #ffffff; }
 
     .grid-3 {
@@ -242,7 +317,21 @@
       margin-bottom: 16px;
     }
 
-    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .portal-layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .side-nav { flex-direction: row; flex-wrap: wrap; }
+      .side-tab { width: auto; flex: 1 1 160px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
 
     .tool-card {
       background: var(--bg-panel);
@@ -273,6 +362,7 @@
     }
 
     .tool-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: #ffffff; }
+    .tool-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
 
     .card-thumb {
       width: 100%;
@@ -282,6 +372,17 @@
       border: 1px solid var(--border);
       background: #08080a;
       display: block;
+    }
+
+    .note-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--crimson-bright);
+      border-radius: 4px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.55;
     }
   </style>
 </head>
@@ -354,34 +455,122 @@
     </div>
 
     <div class="portal-view" id="portalView">
-      <div class="section-title">เลือกแบบฟอร์มตรวจสอบที่ต้องการบันทึกวันนี้</div>
-      <div class="grid-3">
-        <div class="tool-card">
-          <div>
-            <span class="badge-num">32 checkpoints</span>
-            <h3>Station iSmart OEE</h3>
-            <img class="card-thumb" src="iSmart%20OEE%20Cartoon.webp" alt="Station iSmart OEE">
-          </div>
-          <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-checksheet/')">Start Inspection</button>
-        </div>
+      <div class="portal-layout">
+        <aside class="sidebar" aria-label="เมนูนำทาง Portal">
+          <div class="sidebar-label">เมนูหลัก</div>
+          <nav class="side-nav">
+            <button class="side-tab active" type="button" id="sideTabInspection" onclick="switchPortalTab('inspection')">
+              <span>Inspection</span>
+            </button>
+            <button class="side-tab" type="button" id="sideTabPmPlan" onclick="switchPortalTab('pmPlan')">
+              <span>PM Plan</span>
+            </button>
+            <button class="side-tab" type="button" id="sideTabLinks" onclick="switchPortalTab('links')">
+              <span>System Links</span>
+            </button>
+          </nav>
+        </aside>
 
-        <div class="tool-card">
-          <div>
-            <span class="badge-num">30 checkpoints</span>
-            <h3>Station iSmart Motor</h3>
-            <img class="card-thumb" src="iSmart%20Motor%20cartoon.webp" alt="Station iSmart Motor">
-          </div>
-          <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-motor-checksheet/')">Start Inspection</button>
-        </div>
+        <main class="portal-content">
+          <section class="tab-panel active" id="panelInspection">
+            <div class="section-title">เลือกแบบฟอร์มตรวจสอบที่ต้องการบันทึกวันนี้</div>
+            <div class="grid-3">
+              <div class="tool-card">
+                <div>
+                  <span class="badge-num">32 checkpoints</span>
+                  <h3>Station iSmart OEE</h3>
+                  <img class="card-thumb" src="iSmart%20OEE%20Cartoon.webp" alt="Station iSmart OEE">
+                </div>
+                <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-checksheet/')">Start Inspection</button>
+              </div>
 
-        <div class="tool-card">
-          <div>
-            <span class="badge-num">QC OEE BOX</span>
-            <h3>iSmart OEE Box</h3>
-            <img class="card-thumb" src="Box%20OEE.webp" alt="iSmart OEE Box">
-          </div>
-          <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-box-checksheet/')">Start Inspection</button>
-        </div>
+              <div class="tool-card">
+                <div>
+                  <span class="badge-num">30 checkpoints</span>
+                  <h3>Station iSmart Motor</h3>
+                  <img class="card-thumb" src="iSmart%20Motor%20cartoon.webp" alt="Station iSmart Motor">
+                </div>
+                <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-motor-checksheet/')">Start Inspection</button>
+              </div>
+
+              <div class="tool-card">
+                <div>
+                  <span class="badge-num">QC OEE BOX</span>
+                  <h3>iSmart OEE Box</h3>
+                  <img class="card-thumb" src="Box%20OEE.webp" alt="iSmart OEE Box">
+                </div>
+                <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-box-checksheet/')">Start Inspection</button>
+              </div>
+            </div>
+            <div class="note-box">
+              การกดปุ่มจะเปิดในหน้าต่าง/แท็บเครื่องมือชื่อเดียว (`smc_testbed_tool_tab`) เพื่อลดการเปิดแท็บซ้ำซ้อน หากหน้าแบบฟอร์มมีปุ่มกลับ Home ให้ตั้งลิงก์กลับเป็นแท็บเดิม (`_self`) หรือปิดแท็บนั้นแทนการเปิดแท็บใหม่
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panelPmPlan">
+            <div class="section-title">แผนงานซ่อมบำรุงและติดตามความคืบหน้า (PM Plan)</div>
+            <div class="grid-2">
+              <div class="tool-card">
+                <div>
+                  <span class="badge-num">SCHEDULE &amp; TRACKING</span>
+                  <h3>Testbed PM Plan Dashboard</h3>
+                  <p>เปิดหน้าแผนงานบำรุงรักษาและการติดตามงานของ Testbed เพื่อดูสถานะแผนและกำหนดการ</p>
+                </div>
+                <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/testbed-pm-plan/')">Open PM Plan</button>
+              </div>
+
+              <div class="tool-card">
+                <div>
+                  <span class="badge-num">WORKFLOW</span>
+                  <h3>สรุปการใช้งานหน้างาน</h3>
+                  <p>ใช้แท็บ <strong>Inspection</strong> สำหรับบันทึกผลตรวจประจำวัน และใช้ <strong>PM Plan</strong> สำหรับดูภาพรวมแผนงานและกำหนดการบำรุงรักษา</p>
+                </div>
+                <button class="btn" type="button" onclick="switchPortalTab('inspection')">กลับไปหน้า Inspection</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panelLinks">
+            <div class="section-title">ทางลัดระบบและแบบฟอร์มทั้งหมด</div>
+            <div class="grid-2">
+              <div class="tool-card">
+                <div>
+                  <span class="badge-num">STATION</span>
+                  <h3>Station iSmart OEE</h3>
+                  <p>แบบตรวจ 32 จุดสำหรับสถานี iSmart OEE</p>
+                </div>
+                <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-checksheet/')">Start Inspection</button>
+              </div>
+
+              <div class="tool-card">
+                <div>
+                  <span class="badge-num">STATION</span>
+                  <h3>Station iSmart Motor</h3>
+                  <p>แบบตรวจ 30 จุดสำหรับสถานี iSmart Motor</p>
+                </div>
+                <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-motor-checksheet/')">Start Inspection</button>
+              </div>
+
+              <div class="tool-card">
+                <div>
+                  <span class="badge-num">HARDWARE</span>
+                  <h3>iSmart OEE Box</h3>
+                  <p>แบบตรวจสอบชุดอุปกรณ์ / กล่อง OEE</p>
+                </div>
+                <button class="btn btn-primary" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/ismart-oee-box-checksheet/')">Start Inspection</button>
+              </div>
+
+              <div class="tool-card">
+                <div>
+                  <span class="badge-num">PM PLAN</span>
+                  <h3>Testbed PM Plan</h3>
+                  <p>แดชบอร์ดติดตามแผนงาน Testbed</p>
+                </div>
+                <button class="btn" type="button" onclick="openTool('https://smart-factory-testbed-plan.github.io/testbed-pm-plan/')">Open PM Plan</button>
+              </div>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
   </div>
@@ -389,6 +578,7 @@
 <script>
 const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbyehRWsZhW8jvehdnLZuFGrGKVzcZ4U0xPBDoNwkdU19wn6APzetKlwmtSp_NQdGcws/exec';
 const SESSION_KEY = 'smc_testbed_portal_user';
+const TOOL_WINDOW_NAME = 'smc_testbed_tool_tab';
 let mode = 'login';
 
 const EYE_OPEN_SVG = `
@@ -471,6 +661,20 @@ function switchMode(nextMode, keepOkMsg = false) {
   }
 }
 
+function switchPortalTab(tabKey) {
+  const map = {
+    inspection: { btn: 'sideTabInspection', panel: 'panelInspection' },
+    pmPlan: { btn: 'sideTabPmPlan', panel: 'panelPmPlan' },
+    links: { btn: 'sideTabLinks', panel: 'panelLinks' }
+  };
+
+  Object.entries(map).forEach(([key, ids]) => {
+    const isMatch = key === tabKey;
+    document.getElementById(ids.btn).classList.toggle('active', isMatch);
+    document.getElementById(ids.panel).classList.toggle('active', isMatch);
+  });
+}
+
 function showPortal(user) {
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('portalView').classList.add('active');
@@ -478,6 +682,7 @@ function showPortal(user) {
   const badge = document.getElementById('userBadge');
   badge.textContent = 'User: ' + user;
   badge.style.display = 'inline-block';
+  switchPortalTab('inspection');
 }
 
 function logoutPortal() {
@@ -576,7 +781,10 @@ async function handleAuth(e) {
 }
 
 function openTool(baseUrl) {
-  window.open(baseUrl, '_blank', 'noopener,noreferrer');
+  const win = window.open(baseUrl, TOOL_WINDOW_NAME);
+  if (win) {
+    win.focus();
+  }
 }
 
 const savedUser = localStorage.getItem(SESSION_KEY);
