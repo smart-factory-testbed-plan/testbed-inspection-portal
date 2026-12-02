@@ -77,15 +77,23 @@
       line-height: 1.25;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .tag-user {
       background: #ffffff;
       border: 1px solid #ffffff;
       color: #0f0f12;
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 2px;
+      padding: 6px 12px;
+      border-radius: 3px;
       display: none;
+      white-space: nowrap;
     }
 
     h1 { font-size: 1.28rem; font-weight: 700; color: #ffffff; }
@@ -295,12 +303,14 @@
         <div>
           <div class="brand-row">
             <span class="tag-org">Testbed Maintenance Portal</span>
-            <span class="tag-user" id="userBadge"></span>
           </div>
           <h1>รวมแบบตรวจสอบและติดตามแผนงาน Testbed</h1>
         </div>
       </div>
-      <button class="btn" type="button" id="logoutBtn" style="display:none;" onclick="logoutPortal()">ออกจากระบบ</button>
+      <div class="header-actions">
+        <span class="tag-user" id="userBadge"></span>
+        <button class="btn" type="button" id="logoutBtn" style="display:none;" onclick="logoutPortal()">ออกจากระบบ</button>
+      </div>
     </div>
 
     <div class="login-wrap login-view" id="loginView">
@@ -334,7 +344,7 @@
         </div>
 
         <div class="field" id="confirmField" style="display:none;">
-          <label for="confirmPassword">ยืนยันรหัสผ่านอีกครั้ง (Confirm Password)</label>
+          <label for="confirmPassword">Confirm Password</label>
           <div class="input-wrap">
             <input type="password" id="confirmPassword" placeholder="กรอก Password ซ้ำอีกครั้ง" oninput="checkPasswordMatch()">
             <button class="eye-btn" type="button" aria-label="แสดงหรือซ่อนรหัสผ่านยืนยัน" onclick="togglePassword('confirmPassword', this)">
@@ -466,7 +476,7 @@ function switchMode(nextMode, keepOkMsg = false) {
     document.getElementById('submitBtn').textContent = 'เข้าใช้งาน';
   } else {
     document.getElementById('authTitle').textContent = 'สมัครสมาชิกใหม่';
-    document.getElementById('authDesc').textContent = 'ตั้ง Username และกรอก Password 2 ครั้งเพื่อยืนยันการสมัคร';
+    document.getElementById('authDesc').textContent = 'สร้าง Username และกรอก Password 2 ครั้งเพื่อยืนยันการสมัคร';
     document.getElementById('submitBtn').textContent = 'สมัครสมาชิก';
   }
 }
